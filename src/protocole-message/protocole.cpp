@@ -1,7 +1,7 @@
 #include "protocole.h"
 
 
-uint8_t calculerChecksum(Message){
+uint8_t calculerChecksum(const Message &message){
     const uint8_t *octets = (const uint8_t *)&message;
     uint8_t resultat = 0;
 
@@ -28,14 +28,14 @@ Message creerMessage(uint8_t type, const uint8_t *donnees, uint8_t taille){
     return message;
 }
 
-bool messageValidation(Message message){
+bool messageValide(const Message &message){
     if (message.debut != OCTET_DEBUT)          return false;
     if (message.version != VERSION_PROTOCOLE)  return false;
     if (message.checksum != calculerChecksum(message)) return false;
     return true;
 }
 
-void envoyerMessage(uint8_t serialPort, Message message){
+void envoyerMessage(Stream &port, const Message &message){
     port.write((const uint8_t *)&message, sizeof(Message));
 }
 bool lireMessage(Stream &port, Message &sortie){
