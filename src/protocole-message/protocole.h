@@ -1,24 +1,29 @@
- #ifndef PROTOCOLE_H
+#ifndef PROTOCOLE_H
 #define PROTOCOLE_H
 
-#include <Arduino.h>
+#include <Arduino.h>   // Stream, memcpy, uint8_t
 
-const uint8_t  VERSION_PROTOCOLE = 1;
+const uint8_t  VERSION_PROTOCOLE = 2;
 const uint8_t  OCTET_DEBUT       = 0xAA;
 const uint32_t VITESSE_UART      = 115200;
 const uint8_t  TAILLE_CONTENU    = 6;
 
-// ---------- Types de messages ----------
-// ": uint8_t" force l'enum à 1 octet sur toutes les cartes
 enum TypeMessage : uint8_t {
-    TYPE_VOLUME        = 1,
-    TYPE_CHANSON       = 2,
-    TYPE_MOUVEMENT     = 3,
-    TYPE_CHOREGRAPHIE  = 4,
-    TYPE_BRAS          = 5,
-    TYPE_MODE          = 6,
-    TYPE_ARRET_URGENCE = 7,
-    TYPE_ETAT_MUSIQUE  = 8
+TYPE_VOLUME = 1,
+TYPE_UP_VOLUME = 2,
+TYPE_DOWN_VOLUME = 3,
+TYPE_NEXT_SONG = 4,
+TYPE_PREVIOUS_SONG = 5,
+TYPE_SELECT_SONG = 6,
+TYPE_PAUSE_PLAY = 7,
+TYPE_SWITCH_MODE = 8,
+TYPE_MOVEMENT = 9,
+TYPE_MOVEMENT_MODE = 10,
+TYPE_STOP_URGENCE = 11,
+TYPE_ETAT_MUSIQUE = 12,
+TYPE_SLOT_1 = 13, // on ajoute en plus au cas ou
+TYPE_SLOT_2 = 14,
+TYPE_SLOT_3 = 15,
 };
 
 // ---------- Le message ----------

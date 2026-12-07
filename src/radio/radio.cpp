@@ -1,6 +1,3 @@
-#include "radio.h"
-
-
 #include <Arduino.h>
 #include <WiFi.h>
 #include <esp_now.h>
@@ -10,7 +7,7 @@
 QueueHandle_t fileRadio = nullptr;
 
 // Appelée automatiquement à chaque message reçu (dans la tâche Wi-Fi, pas dans loop)
-void quandMessageRecu(const uint8_t *mac, const uint8_t *donnees, int taille)
+void quandMessageRecu(const esp_now_recv_info_t *info, const uint8_t *donnees, int taille)
 {
     if (taille != sizeof(Message)) return;      // pas un message de notre protocole
 
@@ -19,7 +16,7 @@ void quandMessageRecu(const uint8_t *mac, const uint8_t *donnees, int taille)
 
     if (!messageValide(message)) return;        // abîmé ou mauvaise version : on jette
 
-    if (message.type == TYPE_ARRET_URGENCE) {
+    if (message.type == TYPE_STOP_URGENCE) {
         xQueueSendToFront(fileRadio, &message, 0);   // passe avant tous les autres
     } else {
         xQueueSend(fileRadio, &message, 0);          // à la fin de la file
