@@ -1,7 +1,7 @@
  #ifndef PROTOCOLE_H
 #define PROTOCOLE_H
 
-#include "stdint.h"
+#include <Arduino.h>
 
 const uint8_t  VERSION_PROTOCOLE = 1;
 const uint8_t  OCTET_DEBUT       = 0xAA;
