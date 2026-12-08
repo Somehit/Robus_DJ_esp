@@ -1,6 +1,7 @@
 #include "yeux.h"
 #include <esp_system.h>
 #include <string.h>
+#include "yeux_frames.h"
 
 namespace {
     // Frames are centered on the 240x240 round screen
@@ -17,6 +18,11 @@ namespace {
     constexpr uint8_t BLINK_LEN = sizeof(BLINK_SEQ) / sizeof(BLINK_SEQ[0]);
 
     const unsigned long HAPPY_FRAME_MS = 350;
+}
+
+RobotEyes& RobotEyes::instance() {
+    static RobotEyes inst;
+    return inst;
 }
 
 RobotEyes::RobotEyes()
@@ -60,7 +66,7 @@ void RobotEyes::begin(uint32_t spiHz) {
     randomSeed(esp_random());
 }
 
-void RobotEyes::setMusicPlaying(bool playing) {
+void RobotEyes::setMusicPlaying(uint8_t playing) {
     _playing = playing;
 }
 

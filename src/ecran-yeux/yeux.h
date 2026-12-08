@@ -1,10 +1,9 @@
-#ifndef YEUX_H
-#define YEUX_H
+#pragma once
 
 #include <Arduino.h>
 #include <SPI.h>
-#include <Adafruit_GFX.h>
 #include <Adafruit_GC9A01A.h>
+#include <Adafruit_GFX.h>
 #include "yeux_frames.h"
 
 // 0 = normal, 1 = swap which eye gets the flipped image
@@ -21,24 +20,35 @@
 #define EYE_DC        22
 #define EYE_RST       21
 
+
+
 class RobotEyes {
 public:
-    enum State : uint8_t {
+    enum State {
         YEUX_STATE_NONE,
         YEUX_STATE_IDLE,
         YEUX_STATE_HAPPY
     };
 
-    RobotEyes();
+    // Singleton access point
+    static RobotEyes& instance();
 
-    // 20 MHz is safer than 40 MHz on jumper wires; raise it if everything is stable
-    void begin(uint32_t spiHz = 20000000);
-    void setMusicPlaying(bool playing);
-    void update();
+    // Prevent copying or moving
+    RobotEyes(const RobotEyes&) = delete;
+    RobotEyes& operator=(const RobotEyes&) = delete;
+    RobotEyes(RobotEyes&&) = delete;
+    RobotEyes& operator=(RobotEyes&&) = delete;
+
+    void begin(uint32_t spiHz = 40000000);
+    void setMusicPlaying(uint8_t playing);
     State state() const;
+    void update();
 
 private:
-    void drawFrame(Adafruit_GC9A01A &display, YeuxFrame frame, bool mirror);
+    // Private constructor so only instance() can create it
+    RobotEyes();
+
+    void drawFrame(Adafruit_GC9A01A &d, YeuxFrame frame, bool mirror);
     void showFrame(YeuxFrame frame);
 
     Adafruit_GC9A01A _left;
@@ -46,20 +56,13 @@ private:
     uint8_t _csLeft;
     uint8_t _csRight;
     uint8_t _rstPin;
-
-    bool _playing;
+    uint8_t _playing;
     State _state;
-
-    // idle / blink
     bool _blinking;
     uint8_t _blinkIdx;
     unsigned long _lastBlink;
     unsigned long _lastBlinkStep;
     unsigned long _nextBlink;
-
-    // happy
     bool _happyAlt;
     unsigned long _lastHappy;
 };
-
-#endif
