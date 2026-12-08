@@ -114,7 +114,7 @@ void RobotEyes::showFrame(YeuxFrame frame) {
 
 void RobotEyes::update() {
     const unsigned long now = millis();
-    const State wanted = _playing ? YEUX_STATE_HAPPY : YEUX_STATE_IDLE;
+    const State wanted = (_playing == 2) ? YEUX_STATE_HAPPY : YEUX_STATE_IDLE;
 
     if (wanted != _state) {
         _state = wanted;

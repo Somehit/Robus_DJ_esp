@@ -11,34 +11,16 @@ void setup()
 {
     Serial.begin(115200);
     Serial.println("Initializing decoder...");
-    //liaisonMegaInit();
+    liaisonMegaInit();
     radioInit();
-    Serial2.begin(9600, SERIAL_8N1, 16, 17); // RX = GPIO16, TX = GPIO17
+    //Serial2.begin(9600, SERIAL_8N1, 16, 17); // RX = GPIO16, TX = GPIO17
     RobotEyes::instance().begin(40000000);
 }
 
 void loop()
-
 {
      decoderMettreAJour();
-    /*if (Serial2.available())
-    {
-        Serial.print("Received from Mega (HEX): ");
-        while (Serial2.available())
-        {
-            uint8_t b = Serial2.read();
-
-            if (b < 0x10)
-                Serial.print("0"); // Leading zero for single-digit hex
-
-            Serial.print(b, HEX);
-
-            Serial.print(" ");
-        }
-        Serial.println();
-    }
-        */
-//RobotEyes::instance().update();
+     RobotEyes::instance().update();
 }
 
 // void loop()

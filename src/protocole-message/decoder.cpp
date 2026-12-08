@@ -22,8 +22,7 @@ void decoderMettreAJour()
 // 2. Mega → manette (et yeux sur l'ESP32)
     while (lireMessage(Serial2, message)) {
         if (message.type == TYPE_ETAT_MUSIQUE) {
-            Serial.print("Received TYPE_ETAT_MUSIQUE message from Mega: ");
-            RobotEyes::instance().setMusicPlaying(message.contenu[0]);
+            RobotEyes::instance().setMusicPlaying((uint8_t)message.contenu[0]);
         }
         radioEnvoyerMessage(message);
     }

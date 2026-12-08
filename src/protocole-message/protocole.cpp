@@ -42,11 +42,9 @@ bool lireMessage(Stream &port, Message &sortie){
       static uint8_t tampon[sizeof(Message)];
     static uint8_t position = 0;
 
-    Serial.println((int)port.available(), HEX);
     while (port.available() > 0) {
         uint8_t octet = port.read();
-        Serial.print("Read byte: ");
-        Serial.println(octet, HEX);
+
 
         // Tant qu'on n'a pas vu l'octet de début, on ignore tout
         if (position == 0 && octet != OCTET_DEBUT) continue;
@@ -60,11 +58,7 @@ bool lireMessage(Stream &port, Message &sortie){
 
             Message recu;
             memcpy(&recu, tampon, sizeof(Message));
-            Serial.print("Received message (HEX): ");
-            for (size_t i = 0; i < sizeof(Message); i++) {
-                Serial.print(tampon[i], HEX);
-                Serial.print(" ");
-            }
+
 
             if (messageValide(recu)) {
                 sortie = recu;
