@@ -35,7 +35,7 @@ struct __attribute__((packed)) Message {
     uint8_t type;                     // une valeur de TypeMessage
     uint8_t contenu[TAILLE_CONTENU];  // sens selon le type
     uint8_t checksum;                 // XOR de tous les octets précédents
-};;
+};
 
 uint8_t calculerChecksum(const Message &message);
 bool    messageValide(const Message &message);

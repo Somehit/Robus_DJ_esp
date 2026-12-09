@@ -1,49 +1,50 @@
 #include <Arduino.h>
 #include "protocole-message/protocole.h"
-#include "liaison-mega/liaison-mega.h"
 #include "radio/radio.h"
-#include "protocole-message/decoder.h"
 #include "ecran-yeux/yeux.h"
 
-unsigned long dernierMessage = 0;
+// Liaison avec la Mega
+HardwareSerial &mega = Serial2;
+const uint8_t PIN_RX_MEGA = 16;
+const uint8_t PIN_TX_MEGA = 17;
+
+// Si le message parle de la musique, on met les yeux à jour
+void regarderMusique(const Message &message)
+{
+    if (message.type == TYPE_ETAT_MUSIQUE) {
+        yeuxEtatMusique(message.contenu[0]);
+    }
+}
 
 void setup()
 {
     Serial.begin(115200);
-    Serial.println("Initializing decoder...");
-    liaisonMegaInit();
+    mega.begin(VITESSE_UART, SERIAL_8N1, PIN_RX_MEGA, PIN_TX_MEGA);
     radioInit();
-    //Serial2.begin(9600, SERIAL_8N1, 16, 17); // RX = GPIO16, TX = GPIO17
-    RobotEyes::instance().begin(40000000);
+    yeuxInit();
 }
 
 void loop()
 {
-     decoderMettreAJour();
-     RobotEyes::instance().update();
+    Message message;
+
+    // 1. Mega -> manette
+    while (lireMessage(mega, message)) {
+        regarderMusique(message);
+    }
+
+    // 2. Manette -> Mega
+    while (radioLire(message)) {
+        Serial.printf("[RADIO] seq=%u type=%u contenu=", message.sequence, message.type);
+        for (int i = 0; i < TAILLE_CONTENU; i++) {
+            Serial.printf(" %02X", message.contenu[i]);
+        }
+        Serial.println();
+
+        regarderMusique(message);
+        envoyerMessage(mega, message);
+    }
+
+    // 3. Animation des yeux
+    yeuxMettreAJour();
 }
-
-// void loop()
-// {
-//     decoderMettreAJour(); // fonction qui traite les message
-
-//     // Read what the Mega sends: '1' = music playing, '0' = not playing
-//     while (Serial2.available())
-//     {
-//         char c = Serial2.read();
-
-//         if (c == '1') { RobotEyes::instance().setMusicPlaying(true);  dernierMessage = millis(); }
-//         if (c == '0') { RobotEyes::instance().setMusicPlaying(false); dernierMessage = millis(); }
-
-//         Serial.print("Received from Mega: ");
-//         Serial.println(c);
-//     }
-
-//     // If the Mega goes quiet for 3 seconds, assume no music
-//     if (millis() - dernierMessage > 3000)
-//     {
-//         RobotEyes::instance().setMusicPlaying(false);
-//     }
-
-//     RobotEyes::instance().update();
-// }

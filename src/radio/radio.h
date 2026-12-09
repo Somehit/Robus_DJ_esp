@@ -1,17 +1,15 @@
-#ifndef RADIO_H
-#define RADIO_H
+// Radio ESP-NOW avec la manette.
+#pragma once
 
-#include <stdint.h>
-#include "../protocole-message/protocole.h"   // pour le type Message
+#include "../protocole-message/protocole.h"
 
-// Adresse MAC de l'ESP de la manette (à remplacer par la vraie)
-const uint8_t MAC_MANETTE[6] = {0xE8, 0x06, 0x90, 0x67, 0x2B, 0xA4};
-
-// Nombre de messages que la file peut garder en attente
-const uint8_t TAILLE_FILE_RADIO = 8;
+// Adresse MAC de l'ESP de la manette
+const uint8_t MAC_MANETTE[6] = {0x28, 0x05, 0xA5, 0xE3, 0x07, 0x2C};
 
 void radioInit();
-bool radioLireMessage(Message &sortie);
-bool radioEnvoyerMessage(const Message &message);
 
-#endif
+// Donne le prochain message reçu de la manette. false s'il n'y en a pas.
+bool radioLire(Message &sortie);
+
+// Envoie un message à la manette. false si ESP-NOW a refusé.
+bool radioEnvoyer(const Message &message);
